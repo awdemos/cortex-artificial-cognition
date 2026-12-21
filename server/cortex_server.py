@@ -1172,7 +1172,10 @@ def handle_harness_chat(req: dict[str, Any]) -> dict[str, Any]:
         if not api_key:
             raise ValueError("API key is required for Gemini provider")
         mdl = model or "gemini-2.5-flash"
-        endpoint = f"https://generativelanguage.googleapis.com/v1beta/models/{mdl}:generateContent?key={api_key}"
+        # API key goes in the x-goog-api-key header, NOT the URL query
+        # string (issue #9): query strings land in proxy logs, browser
+        # history, and server access logs.
+        endpoint = f"https://generativelanguage.googleapis.com/v1beta/models/{mdl}:generateContent"
         sys_texts = [str(m.get("content", "")) for m in messages if m.get("role") == "system"]
         contents = []
         for m in messages[-12:]:
@@ -1186,7 +1189,7 @@ def handle_harness_chat(req: dict[str, Any]) -> dict[str, Any]:
         }
         if sys_texts:
             gem_payload["systemInstruction"] = {"parts": [{"text": "\n\n".join(sys_texts)}]}
-        res = http_json_headers(endpoint, gem_payload, {}, timeout=60.0)
+        res = http_json_headers(endpoint, gem_payload, {"x-goog-api-key": api_key}, timeout=60.0)
         elapsed_ms = (time.perf_counter() - t0) * 1000.0
         parts = (((res.get("candidates") or [{}])[0].get("content") or {}).get("parts") or [])
         reply = "".join(str(p.get("text", "")) for p in parts).strip()

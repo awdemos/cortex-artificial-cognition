@@ -222,7 +222,9 @@ def generate_architect_proposal(
             source_used = f"claude:{model_name or 'claude-3-5-sonnet-latest'}"
         elif provider == "gemini":
             gm = model_name or "gemini-2.5-flash"
-            url = f"https://generativelanguage.googleapis.com/v1beta/models/{gm}:generateContent?key={api_key.strip()}"
+            # Key in header, not URL query (issue #9): query strings leak
+            # into proxy/access logs.
+            url = f"https://generativelanguage.googleapis.com/v1beta/models/{gm}:generateContent"
             body = json.dumps(
                 {
                     "systemInstruction": {"parts": [{"text": ARCHITECT_SYSTEM_PROMPT}]},
@@ -230,7 +232,7 @@ def generate_architect_proposal(
                     "generationConfig": {"temperature": 0.25, "maxOutputTokens": 1000},
                 }
             ).encode("utf-8")
-            req = urllib.request.Request(url, data=body, headers={"Content-Type": "application/json"}, method="POST")
+            req = urllib.request.Request(url, data=body, headers={"Content-Type": "application/json", "x-goog-api-key": api_key.strip()}, method="POST")
             with urllib.request.urlopen(req, timeout=timeout_s) as resp:
                 data = json.loads(resp.read().decode("utf-8"))
             raw_text = data["candidates"][0]["content"]["parts"][0]["text"]
