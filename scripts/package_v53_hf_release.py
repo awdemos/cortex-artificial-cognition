@@ -1,6 +1,6 @@
 """
 Assemble the complete, self-contained Hugging Face release folder for Qwen4-35B-A3B-CORTEX-v1:
-  C:/Users/jacks/.gemini/antigravity/scratch/qwen4-cortex-v1/hf_release/
+  <LOCAL_HOME>/.gemini/antigravity/scratch/qwen4-cortex-v1/hf_release/
     README.md                         (HF Model Card with YAML frontmatter, scorecard, honest limits & SHA-256)
     assets/                           (2560x1520 plan & locked-blind results charts)
     adapters/                         (57.43 KB drop-in surgical delta + standalone apply_cortex_v1_delta.py)
@@ -17,9 +17,9 @@ import os
 import shutil
 from pathlib import Path
 
-REPO_ROOT = Path(r"C:\Users\jacks\.gemini\antigravity\scratch\cortex-artificial-cognition")
-WORK_BASE = Path(r"C:\Users\jacks\.gemini\antigravity\scratch\qwen4-cortex-v1")
-PNG_DIR = Path(r"C:\Users\jacks\.gemini\antigravity\brain\fee48e4e-29f6-4c84-99f9-190157a5060b\x_launch_v53")
+REPO_ROOT = (Path.home() / ".gemini/antigravity/scratch/cortex-artificial-cognition")
+WORK_BASE = (Path.home() / ".gemini/antigravity/scratch/qwen4-cortex-v1")
+PNG_DIR = (Path.home() / ".gemini/antigravity/brain/fee48e4e-29f6-4c84-99f9-190157a5060b/x_launch_v53")
 HF_DIR = WORK_BASE / "hf_release"
 
 

@@ -37,10 +37,10 @@ sys.path.insert(0, str(REPO_ROOT))
 from cortex_lab.qwen4_surgery import prepare_isolated_qwen4_work, Shard3SurgicalPatcher
 from scripts.run_v50_trackA_contrastive_and_selfboot_7b import generate_v50_wild_puzzle
 
-SRV_EXE = r"C:\Users\jacks\PEGASUS\runtime\llama-qwen4-b12977\llama-server.exe"
-PPL_EXE = r"C:\Users\jacks\PEGASUS\runtime\llama-qwen4-b12977\llama-perplexity.exe"
-SRC_MODEL_DIR = Path(r"C:\Users\jacks\PEGASUS\models\Qwen4-35B-A3B-Q4_K_M")
-WORK_BASE = Path(r"C:\Users\jacks\.gemini\antigravity\scratch\qwen4-cortex-v1")
+SRV_EXE = str(Path.home() / "PEGASUS/runtime/llama-qwen4-b12977/llama-server.exe")
+PPL_EXE = str(Path.home() / "PEGASUS/runtime/llama-qwen4-b12977/llama-perplexity.exe")
+SRC_MODEL_DIR = (Path.home() / "PEGASUS/models/Qwen4-35B-A3B-Q4_K_M")
+WORK_BASE = (Path.home() / ".gemini/antigravity/scratch/qwen4-cortex-v1")
 WORK_MODEL_DIR = WORK_BASE / "work"
 PORT = 18774
 

@@ -12,9 +12,7 @@ from pathlib import Path
 
 REPO = Path(__file__).resolve().parent.parent
 SVG_OUT = REPO / "docs" / "assets" / "v66_ncpu_coprocessor_architecture.svg"
-PNG_OUT = Path(
-    r"C:\Users\jacks\.gemini\antigravity\brain\fee48e4e-29f6-4c84-99f9-190157a5060b\x_launch_v66\v66_ncpu_coprocessor_architecture.png"
-)
+PNG_OUT = (Path.home() / ".gemini/antigravity/brain/fee48e4e-29f6-4c84-99f9-190157a5060b/x_launch_v66/v66_ncpu_coprocessor_architecture.png")
 
 
 def main() -> int:

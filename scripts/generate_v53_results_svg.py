@@ -1,8 +1,9 @@
+from pathlib import Path
 import os
 import pymupdf
 
-SVG_PATH = r"C:\Users\jacks\.gemini\antigravity\scratch\cortex-artificial-cognition\docs\assets\v53_qwen4_evolution_results.svg"
-PNG_DIR = r"C:\Users\jacks\.gemini\antigravity\brain\fee48e4e-29f6-4c84-99f9-190157a5060b\x_launch_v53"
+SVG_PATH = str(Path.home() / ".gemini/antigravity/scratch/cortex-artificial-cognition/docs/assets/v53_qwen4_evolution_results.svg")
+PNG_DIR = str(Path.home() / ".gemini/antigravity/brain/fee48e4e-29f6-4c84-99f9-190157a5060b/x_launch_v53")
 PNG_PATH = os.path.join(PNG_DIR, "v53_qwen4_evolution_results.png")
 
 

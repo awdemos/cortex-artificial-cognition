@@ -31,19 +31,19 @@ EVIDENCE_DIR = REPO_ROOT / "evidence"
 APERTURE_QWEN4_DIR = Path(
     os.environ.get(
         "CORTEX_APERTURE_QWEN4",
-        r"C:\Users\jacks\Documents\Codex\2026-12-06\here-is-the-prompt-you-can\work\aperture-all",
+        str(Path.home() / "Documents/Codex/2026-12-06/here-is-the-prompt-you-can/work/aperture-all"),
     )
 )
 APERTURE_QWEN36_DIR = Path(
     os.environ.get(
         "CORTEX_APERTURE_QWEN36",
-        r"C:\Users\jacks\Documents\Codex\2026-12-06\here-is-the-prompt-you-can\work\aperture-q3",
+        str(Path.home() / "Documents/Codex/2026-12-06/here-is-the-prompt-you-can/work/aperture-q3"),
     )
 )
 PROMPTS_FILE = Path(
     os.environ.get(
         "CORTEX_PROMPTS_FILE",
-        r"C:\Users\jacks\Documents\Codex\2026-12-06\here-is-the-prompt-you-can\work\aperture-prompts.json",
+        str(Path.home() / "Documents/Codex/2026-12-06/here-is-the-prompt-you-can/work/aperture-prompts.json"),
     )
 )
 LLAMA_SERVER_URL = os.environ.get("CORTEX_LLAMA_URL", "http://127.0.0.1:8082").rstrip("/")

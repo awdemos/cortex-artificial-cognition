@@ -1,9 +1,10 @@
+from pathlib import Path
 """Generate high-contrast 2560x1520 Paper V flagship figure (PyMuPDF & browser safe, solid hex fills)."""
 import os
 import pymupdf
 
-SVG_PATH = r"C:\Users\jacks\.gemini\antigravity\scratch\cortex-artificial-cognition\docs\assets\v57_modular_anatomical_ai.svg"
-PNG_DIR = r"C:\Users\jacks\.gemini\antigravity\brain\fee48e4e-29f6-4c84-99f9-190157a5060b\x_launch_v57"
+SVG_PATH = str(Path.home() / ".gemini/antigravity/scratch/cortex-artificial-cognition/docs/assets/v57_modular_anatomical_ai.svg")
+PNG_DIR = str(Path.home() / ".gemini/antigravity/brain/fee48e4e-29f6-4c84-99f9-190157a5060b/x_launch_v57")
 PNG_PATH = os.path.join(PNG_DIR, "v57_modular_anatomical_ai.png")
 
 

@@ -19,11 +19,11 @@ from pathlib import Path
 from huggingface_hub import HfApi, snapshot_download
 
 REPO = Path(__file__).resolve().parent.parent
-DELTA = Path(r"C:\Users\jacks\.gemini\antigravity\scratch\qwen4-cortex-v2\hf_delta_upload")
-V1_ROOT = Path(r"C:\Users\jacks\.gemini\antigravity\scratch\qwen4-cortex-v1")
-CHART_PNG = Path(
-    r"C:\Users\jacks\.gemini\antigravity\brain\fee48e4e-29f6-4c84-99f9-190157a5060b"
-    r"\x_launch_v64\v64_external_bbh_4000_breakthrough.png"
+DELTA = (Path.home() / ".gemini/antigravity/scratch/qwen4-cortex-v2/hf_delta_upload")
+V1_ROOT = (Path.home() / ".gemini/antigravity/scratch/qwen4-cortex-v1")
+CHART_PNG = (
+    Path.home()
+    / ".gemini/antigravity/brain/fee48e4e-29f6-4c84-99f9-190157a5060b/x_launch_v64/v64_external_bbh_4000_breakthrough.png"
 )
 REPO_ID = "unifiedenergy11/CORTEX"
 
@@ -125,7 +125,7 @@ def _find_llama_server(user_arg: str | None) -> str:
     found = shutil.which("llama-server")
     if found:
         return found
-    win_default = Path(r"C:\\Users\\jacks\\PEGASUS\\runtime\\llama-qwen4-b12977\\llama-server.exe")
+    win_default = Path(rstr(Path.home() / "PEGASUS//runtime//llama-qwen4-b12977//llama-server.exe"))
     if win_default.exists():
         return str(win_default)
     raise FileNotFoundError("Could not locate `llama-server`. Pass --llama-server /path/to/llama-server or set LLAMA_SERVER_EXE.")
