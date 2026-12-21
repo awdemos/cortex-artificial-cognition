@@ -90,6 +90,27 @@ CHAIN_B_1SHOT_SYS = (
 )
 
 
+_CHAIN_B_ALLOWED_MOVES = frozenset({
+    "turn left 90 degrees",
+    "turn right 90 degrees",
+    "turn around 180 degrees",
+    "move forward 1 step",
+    "move forward 2 steps",
+    "move forward 3 steps",
+    "step back 1 unit",
+})
+
+
+def _is_allowed_move(phrase: str) -> bool:
+    """Whitelist gate for IF_TRUE/IF_FALSE phrases taken from model output.
+
+    The PART_B split (issue #25) feeds these strings straight into the SE(2)
+    trace the brain infers over; without a whitelist, a prompt-injected or
+    hallucinated Part B could inject arbitrary text into that trace.
+    """
+    return phrase.strip().lower().rstrip(".") in _CHAIN_B_ALLOWED_MOVES
+
+
 def _extract_swap_candidates(trace_text: str) -> list[str]:
     seen: list[str] = []
     for m in re.finditer(r"inside\s+([a-zA-Z0-9_]+)", trace_text, re.I):
@@ -199,9 +220,13 @@ class LiveCortexBrain:
         for ln in part_b_raw.splitlines():
             ls = ln.strip()
             if ls.upper().startswith("IF_TRUE:"):
-                if_t = ls.split(":", 1)[1].strip().rstrip(".")
+                cand = ls.split(":", 1)[1].strip().rstrip(".")
+                if _is_allowed_move(cand):
+                    if_t = cand
             elif ls.upper().startswith("IF_FALSE:"):
-                if_f = ls.split(":", 1)[1].strip().rstrip(".")
+                cand = ls.split(":", 1)[1].strip().rstrip(".")
+                if _is_allowed_move(cand):
+                    if_f = cand
             elif ls.lower().startswith("- start "):
                 se2_lines.append(ls)
             elif ls.lower().startswith("- step "):
