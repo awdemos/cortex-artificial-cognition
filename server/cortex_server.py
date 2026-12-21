@@ -3211,11 +3211,14 @@ class CortexRequestHandler(SimpleHTTPRequestHandler):
                     self._send_json({"error": err_l}, status=400)
                     return
             try:
+                # Server-side caps (issue #41): the recorder only validates
+                # bounds >= 1, so a request could otherwise set unbounded
+                # RAM per session (x8 sessions). Clamp to documented maxima.
                 sess = _LIVE_RECORDER.create_session(
                     scene=scene,
                     selected_layers=layers,
-                    max_summary_events=int(req.get("max_summary_events", 128)),
-                    max_vector_cache_entries=int(req.get("max_vector_cache_entries", 64)),
+                    max_summary_events=min(max(1, int(req.get("max_summary_events", 128))), 4096),
+                    max_vector_cache_entries=min(max(1, int(req.get("max_vector_cache_entries", 64))), 512),
                 )
                 self._send_json({"status": "ok", "session_id": sess.session_id, "scene": scene, "selected_layers": sess.selected_layers})
             except ValueError as exc:
