@@ -2783,7 +2783,11 @@ class CortexRequestHandler(SimpleHTTPRequestHandler):
             try:
                 import hashlib as _hl
                 import struct as _st
-                preset = str(req.get("preset", "qwen36_35b"))
+                # Filename-safe sanitization (issue #41): preset went into
+                # the output path unsanitized ("../../x" escaped cartridges/
+                # cvecs); distinct unsanitized values also allowed unbounded
+                # disk growth. Same charset+length rule as tag below.
+                preset = "".join(c for c in str(req.get("preset", "qwen36_35b")) if c.isalnum() or c in "_-")[:32] or "qwen36_35b"
                 alpha = float(req.get("alpha", 2.0))
                 tag = "".join(c for c in str(req.get("name", "verbal_truth")).strip() if c.isalnum() or c in "_-")[:32] or "verbal_truth"
                 presets = {
