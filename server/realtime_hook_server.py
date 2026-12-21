@@ -15,8 +15,10 @@ from __future__ import annotations
 import argparse
 import gc
 import hashlib
+import hmac
 import json
 import math
+import os
 import sys
 import threading
 import time
@@ -1056,6 +1058,21 @@ class HookHandler(BaseHTTPRequestHandler):
     def log_message(self, format: str, *args: Any) -> None:
         pass
 
+    def _authorized(self) -> bool:
+        """Require the shared token from the main server (issue #43).
+
+        The hook server is browser-reachable and accepts arbitrary
+        model_id -> from_pretrained, so unauthenticated access is an
+        RCE/disk/GPU-exhaustion vector. CORTEX_HOOK_TOKEN must be set
+        (the main server generates and passes it at spawn); if unset the
+        server refuses ALL non-/health requests rather than running open.
+        """
+        expected = os.environ.get("CORTEX_HOOK_TOKEN", "")
+        if not expected:
+            return False
+        got = self.headers.get("X-Cortex-Hook-Token", "")
+        return hmac.compare_digest(got.encode("utf-8"), expected.encode("utf-8"))
+
     def _send(self, obj: Any, status: int = 200) -> None:
         raw = json.dumps(obj).encode("utf-8")
         self.send_response(status)
@@ -1067,6 +1084,9 @@ class HookHandler(BaseHTTPRequestHandler):
     def do_GET(self) -> None:
         assert ENGINE is not None
         if self.path.startswith("/health"):
+            if not self._authorized():
+                self._send({"error": "unauthorized"}, status=401)
+                return
             self._send(
                 {
                     "status": "ok",
@@ -1090,6 +1110,9 @@ class HookHandler(BaseHTTPRequestHandler):
 
     def do_POST(self) -> None:
         assert ENGINE is not None
+        if not self._authorized():
+            self._send({"error": "unauthorized"}, status=401)
+            return
         n = int(self.headers.get("Content-Length", "0"))
         req = json.loads(self.rfile.read(min(n, 524288)).decode("utf-8")) if n > 0 else {}
         try:
@@ -1218,6 +1241,8 @@ def main() -> None:
     parser.add_argument("--device", default="auto", choices=["auto", "gpu", "cpu"])
     parser.add_argument("--host", default="127.0.0.1")
     parser.add_argument("--port", type=int, default=8766)
+    parser.add_argument("--token", default=os.environ.get("CORTEX_HOOK_TOKEN", ""),
+                        help="shared auth token (issue #43); also via CORTEX_HOOK_TOKEN env")
     args = parser.parse_args()
     ENGINE = RealTimeHookEngine(model_id=args.model, requested_device=args.device)
     srv = ThreadingHTTPServer((args.host, args.port), HookHandler)

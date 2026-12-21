@@ -23,6 +23,7 @@ import operator
 import os
 import platform
 import re
+import secrets
 import shutil
 import subprocess
 import tempfile
@@ -46,6 +47,21 @@ from cortex_lab import __version__ as CORTEX_VERSION
 from cortex_lab.live_recorder import LiveRecordingRegistry
 
 HOOK_SERVER_URL = os.environ.get("CORTEX_HOOK_URL", "http://127.0.0.1:8766").rstrip("/")
+# Shared secret with server/realtime_hook_server.py (issue #43): the hook
+# server is browser-reachable and accepts arbitrary model_id, so every
+# request must carry this token. Generated per main-server start unless
+# CORTEX_HOOK_TOKEN is set (then the hook server must be started with the
+# same value via its --token flag / CORTEX_HOOK_TOKEN env).
+def _hook_token_default() -> str:
+    env_val = os.environ.get("CORTEX_HOOK_TOKEN", "")
+    return env_val if env_val else secrets.token_urlsafe(24)
+
+
+HOOK_SERVER_TOKEN = _hook_token_default()
+
+
+def _hook_headers() -> dict[str, str]:
+    return {"X-Cortex-Hook-Token": HOOK_SERVER_TOKEN}
 _LIVE_RECORDER = LiveRecordingRegistry(max_sessions=8)
 
 _FORGE_MANAGER = None
@@ -505,7 +521,8 @@ def _discover_hook_python() -> str:
 
 def _probe_port_json(url: str, timeout: float = 0.45) -> tuple[bool, dict[str, Any]]:
     try:
-        with urllib.request.urlopen(url, timeout=timeout) as resp:
+        req = urllib.request.Request(url, headers=_hook_headers())
+        with urllib.request.urlopen(req, timeout=timeout) as resp:
             if resp.status == 200:
                 raw = resp.read().decode("utf-8", errors="replace")
                 try:
@@ -660,7 +677,8 @@ def control_local_engine(engine: str, action: str) -> dict[str, Any]:
             raise RuntimeError("server/realtime_hook_server.py not found.")
         py_exe = _discover_hook_python()
         cmd = [py_exe, str(hook_script), "--host", "127.0.0.1", "--port", "8766"]
-        proc = subprocess.Popen(cmd, cwd=str(REPO_ROOT), stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, creationflags=cflags)
+        hook_env = {**os.environ, "CORTEX_HOOK_TOKEN": HOOK_SERVER_TOKEN}
+        proc = subprocess.Popen(cmd, cwd=str(REPO_ROOT), stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, creationflags=cflags, env=hook_env)
         _ENGINE_PROCS[engine] = {"proc": proc, "log_fh": None, "started_utc": datetime.now(timezone.utc).isoformat()}
         return {"status": "starting", "engine": engine, "pid": proc.pid, "port": 8766}
 
@@ -909,13 +927,13 @@ def verify_ledger_chain(ledger: dict[str, Any]) -> tuple[bool, str]:
 
 def http_json(url: str, payload: dict[str, Any] | None = None, timeout: float = 45.0) -> Any:
     if payload is None:
-        req = urllib.request.Request(url, method="GET")
+        req = urllib.request.Request(url, headers=_hook_headers(), method="GET")
     else:
         body = json.dumps(payload).encode("utf-8")
         req = urllib.request.Request(
             url,
             data=body,
-            headers={"Content-Type": "application/json"},
+            headers={"Content-Type": "application/json", **_hook_headers()},
             method="POST",
         )
     with urllib.request.urlopen(req, timeout=timeout) as resp:
@@ -2015,7 +2033,10 @@ class CortexRequestHandler(SimpleHTTPRequestHandler):
                 for p in sorted(forged_dir.iterdir()):
                     forged.append({"name": p.name, "is_dir": p.is_dir()})
             try:
-                with urllib.request.urlopen(f"{HOOK_SERVER_URL}/studio/status", timeout=4) as resp:
+                with urllib.request.urlopen(
+                    urllib.request.Request(f"{HOOK_SERVER_URL}/studio/status", headers=_hook_headers()),
+                    timeout=4,
+                ) as resp:
                     st = json.loads(resp.read().decode("utf-8"))
                 st["hook_online"] = True
                 self._send_json(st)
